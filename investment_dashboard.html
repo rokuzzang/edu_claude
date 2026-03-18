@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 투자 분석 대시보드 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --bg-primary: #0b0f19;
+  --bg-secondary: #111827;
+  --bg-card: #1a2235;
+  --bg-card-hover: #1e2a40;
+  --bg-header: #0d1525;
+  --border: #1e2d45;
+  --border-light: #243552;
+  --text-primary: #e8edf5;
+  --text-secondary: #8fa3c0;
+  --text-muted: #566a85;
+  --accent-blue: #3b82f6;
+  --accent-blue-light: #60a5fa;
+  --accent-blue-dark: #1d4ed8;
+  --green: #10b981;
+  --green-light: #34d399;
+  --green-bg: rgba(16,185,129,0.1);
+  --red: #ef4444;
+  --red-light: #f87171;
+  --red-bg: rgba(239,68,68,0.1);
+  --gold: #f59e0b;
+  --gold-light: #fcd34d;
+  --purple: #8b5cf6;
+  --purple-light: #a78bfa;
+  --orange: #f97316;
+  --nav-width: 220px;
+  --header-h: 64px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Noto Sans KR', 'Inter', -apple-system, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── TOP HEADER ─────────────────────────────────────── */
+.top-header {
+  position: fixed; top:0; left:0; right:0; z-index:100;
+  height: var(--header-h);
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 24px;
+  gap: 24px;
+}
+
+.logo {
+  font-size: 1.3rem; font-weight: 900;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  letter-spacing: -0.5px; white-space: nowrap;
+}
+
+.header-ticker-bar {
+  flex: 1; overflow: hidden;
+  display: flex; gap: 32px; align-items: center;
+}
+
+.ticker-item {
+  display: flex; align-items: center; gap: 8px;
+  white-space: nowrap; font-size: 0.82rem;
+}
+
+.ticker-name { color: var(--text-secondary); font-weight: 500; }
+.ticker-price { color: var(--text-primary); font-weight: 700; }
+.ticker-chg { font-size: 0.78rem; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+.up { color: var(--green); background: var(--green-bg); }
+.down { color: var(--red); background: var(--red-bg); }
+
+.header-meta {
+  color: var(--text-muted); font-size: 0.78rem; white-space: nowrap;
+}
+
+/* ── SIDEBAR NAV ────────────────────────────────────── */
+.sidebar {
+  position: fixed; top: var(--header-h); left:0; bottom:0;
+  width: var(--nav-width);
+  background: var(--bg-header);
+  border-right: 1px solid var(--border);
+  padding: 24px 0;
+  overflow-y: auto;
+  z-index: 50;
+}
+
+.sidebar-label {
+  font-size: 0.68rem; font-weight: 700;
+  color: var(--text-muted); letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 0 20px 8px;
+  margin-top: 16px;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+  font-size: 0.88rem; font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.nav-item:hover { background: var(--bg-card); color: var(--text-primary); }
+.nav-item.active {
+  background: rgba(59,130,246,0.12);
+  border-left-color: var(--accent-blue);
+  color: var(--accent-blue-light);
+}
+
+.nav-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+}
+
+.icon-infra { background: rgba(59,130,246,0.15); }
+.icon-service { background: rgba(139,92,246,0.15); }
+.icon-coin { background: rgba(245,158,11,0.15); }
+.icon-commodity { background: rgba(16,185,129,0.15); }
+
+.sidebar-divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+/* ── MAIN CONTENT ───────────────────────────────────── */
+.main {
+  margin-left: var(--nav-width);
+  margin-top: var(--header-h);
+  padding: 28px 32px;
+  min-height: calc(100vh - var(--header-h));
+}
+
+/* ── SECTION ────────────────────────────────────────── */
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── SECTION HEADER ─────────────────────────────────── */
+.section-header {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-icon-large {
+  width: 52px; height: 52px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+}
+
+.section-title h1 {
+  font-size: 1.55rem; font-weight: 900; letter-spacing: -0.5px;
+}
+.section-title p { color: var(--text-secondary); font-size: 0.85rem; margin-top: 3px; }
+
+/* ── GRID LAYOUTS ───────────────────────────────────── */
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 20px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 20px; margin-bottom: 20px; }
+.grid-main { display: grid; grid-template-columns: 1fr 380px; gap: 20px; margin-bottom: 20px; }
+
+/* ── METRIC CARD ────────────────────────────────────── */
+.metric-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  transition: border-color 0.2s;
+}
+.metric-card:hover { border-color: var(--border-light); }
+
+.metric-label {
+  font-size: 0.75rem; font-weight: 600;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px;
+  margin-bottom: 6px;
+}
+.metric-value { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.5px; }
+.metric-sub { font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px; }
+
+/* ── TABLE CARD ─────────────────────────────────────── */
+.table-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-title {
+  font-size: 1rem; font-weight: 700; color: var(--text-primary);
+}
+.card-badge {
+  font-size: 0.7rem; font-weight: 700;
+  padding: 3px 10px; border-radius: 20px;
+  background: rgba(59,130,246,0.15);
+  color: var(--accent-blue-light);
+  letter-spacing: 0.5px;
+}
+
+.stock-table { width: 100%; border-collapse: collapse; }
+.stock-table th {
+  padding: 10px 16px;
+  font-size: 0.72rem; font-weight: 700;
+  color: var(--text-muted); text-transform: uppercase;
+  letter-spacing: 0.8px; text-align: right;
+  background: rgba(255,255,255,0.02);
+  border-bottom: 1px solid var(--border);
+}
+.stock-table th:first-child { text-align: left; }
+
+.stock-table td {
+  padding: 13px 16px;
+  font-size: 0.88rem; text-align: right;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  vertical-align: middle;
+}
+.stock-table td:first-child { text-align: left; }
+.stock-table tr:last-child td { border-bottom: none; }
+.stock-table tr:hover td { background: rgba(255,255,255,0.03); }
+
+.stock-name-col { display: flex; align-items: center; gap: 10px; }
+.stock-logo {
+  width: 34px; height: 34px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; font-weight: 700;
+  flex-shrink: 0;
+}
+.stock-ticker { font-weight: 700; font-size: 0.9rem; }
+.stock-company { font-size: 0.75rem; color: var(--text-secondary); }
+
+.price-col { font-weight: 700; font-size: 0.92rem; }
+.chg-col { font-weight: 600; }
+.up-text { color: var(--green); }
+.down-text { color: var(--red); }
+
+.mktcap { font-size: 0.8rem; color: var(--text-secondary); }
+
+.badge-star {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.68rem; font-weight: 700;
+  padding: 2px 7px; border-radius: 4px;
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  color: #fff; letter-spacing: 0.3px;
+}
+
+/* ── SPARKLINE MINI ─────────────────────────────────── */
+.sparkline-wrap { width: 80px; height: 32px; display: inline-block; }
+
+/* ── NEWS CARD ──────────────────────────────────────── */
+.news-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.news-list { list-style: none; }
+.news-item {
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  transition: background 0.15s;
+  cursor: pointer;
+}
+.news-item:last-child { border-bottom: none; }
+.news-item:hover { background: rgba(255,255,255,0.03); }
+
+.news-meta {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 5px;
+}
+.news-source {
+  font-size: 0.7rem; font-weight: 700;
+  color: var(--accent-blue-light);
+  background: rgba(59,130,246,0.1);
+  padding: 2px 8px; border-radius: 4px;
+}
+.news-time { font-size: 0.72rem; color: var(--text-muted); }
+.news-tag {
+  font-size: 0.68rem; font-weight: 700;
+  padding: 2px 7px; border-radius: 4px;
+  margin-left: auto;
+}
+.news-tag.bullish { background: rgba(16,185,129,0.15); color: var(--green); }
+.news-tag.bearish { background: rgba(239,68,68,0.15); color: var(--red); }
+.news-tag.neutral { background: rgba(99,102,241,0.15); color: #818cf8; }
+
+.news-title {
+  font-size: 0.87rem; font-weight: 600;
+  color: var(--text-primary); line-height: 1.45;
+  word-break: keep-all;
+}
+.news-desc {
+  font-size: 0.78rem; color: var(--text-secondary);
+  margin-top: 4px; line-height: 1.5;
+}
+
+/* ── RECOMMENDATION CARD ────────────────────────────── */
+.rec-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+}
+
+.rec-gradient {
+  position: absolute; top:0; left:0; right:0; height: 4px;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6, #10b981);
+}
+
+.rec-body { padding: 24px; }
+.rec-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.72rem; font-weight: 800;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  background: linear-gradient(135deg, #f59e0b33, #ef444433);
+  border: 1px solid rgba(245,158,11,0.3);
+  color: var(--gold);
+  padding: 4px 12px; border-radius: 20px;
+  margin-bottom: 14px;
+}
+
+.rec-ticker {
+  font-size: 2rem; font-weight: 900;
+  letter-spacing: -1px; margin-bottom: 2px;
+}
+.rec-name { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 16px; }
+
+.rec-price-block {
+  display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px;
+}
+.rec-price { font-size: 1.7rem; font-weight: 800; }
+.rec-target {
+  font-size: 0.82rem; color: var(--text-muted);
+  background: rgba(16,185,129,0.1);
+  border: 1px solid rgba(16,185,129,0.2);
+  padding: 4px 10px; border-radius: 6px;
+  color: var(--green);
+  font-weight: 600;
+}
+
+.rec-chart-wrap {
+  height: 120px; margin-bottom: 20px;
+}
+
+.rec-reasons {
+  list-style: none; margin-bottom: 20px;
+}
+.rec-reasons li {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-size: 0.84rem; line-height: 1.5;
+}
+.rec-reasons li:last-child { border-bottom: none; }
+.reason-icon {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: rgba(16,185,129,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; flex-shrink: 0; margin-top: 1px;
+}
+
+.rec-metrics {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.rec-metric-item {
+  background: rgba(255,255,255,0.04);
+  border-radius: 8px; padding: 10px 12px;
+}
+.rec-metric-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
+.rec-metric-value { font-size: 1rem; font-weight: 700; margin-top: 2px; }
+
+.buy-btn {
+  width: 100%; margin-top: 20px;
+  padding: 14px;
+  background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+  border: none; border-radius: 10px;
+  color: #fff; font-size: 0.92rem; font-weight: 700;
+  cursor: pointer; letter-spacing: 0.3px;
+  transition: opacity 0.2s;
+}
+.buy-btn:hover { opacity: 0.85; }
+
+/* ── SCORE BAR ──────────────────────────────────────── */
+.score-section { margin-bottom: 20px; }
+.score-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.score-label { font-size: 0.78rem; color: var(--text-secondary); width: 90px; flex-shrink: 0; }
+.score-bar-bg {
+  flex: 1; height: 6px; background: rgba(255,255,255,0.08);
+  border-radius: 3px; overflow: hidden;
+}
+.score-bar-fill { height: 100%; border-radius: 3px; }
+.score-num { font-size: 0.78rem; font-weight: 700; width: 30px; text-align: right; }
+
+/* ── OVERVIEW CHART ─────────────────────────────────── */
+.overview-chart-wrap { height: 200px; }
+
+/* ── SECTION OVERVIEW ───────────────────────────────── */
+.overview-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.overview-title {
+  font-size: 0.9rem; font-weight: 700; margin-bottom: 4px;
+}
+.overview-desc {
+  font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6;
+  margin-bottom: 16px; word-break: keep-all;
+}
+
+/* ── TAG CLOUD ──────────────────────────────────────── */
+.tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-size: 0.72rem; font-weight: 600;
+  padding: 4px 10px; border-radius: 20px;
+  border: 1px solid;
+}
+
+/* ── ALERT BANNER ───────────────────────────────────── */
+.alert-banner {
+  background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(139,92,246,0.1));
+  border: 1px solid rgba(59,130,246,0.25);
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 0.82rem; color: var(--text-secondary);
+  display: flex; align-items: flex-start; gap: 10px;
+  margin-bottom: 20px; word-break: keep-all;
+}
+.alert-icon { font-size: 1rem; flex-shrink: 0; }
+
+/* ── SCROLLBAR ──────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+
+/* ── RESPONSIVE ─────────────────────────────────────── */
+@media (max-width: 1200px) {
+  .grid-main { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 16px; }
+  .grid-3, .grid-2 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP HEADER -->
+<header class="top-header">
+  <div class="logo">📊 InvestAI</div>
+  <div class="header-ticker-bar">
+    <div class="ticker-item">
+      <span class="ticker-name">NVDA</span>
+      <span class="ticker-price">$118.42</span>
+      <span class="ticker-chg up">▲ 2.34%</span>
+    </div>
+    <div class="ticker-item">
+      <span class="ticker-name">BTC</span>
+      <span class="ticker-price">$84,230</span>
+      <span class="ticker-chg down">▼ 1.82%</span>
+    </div>
+    <div class="ticker-item">
+      <span class="ticker-name">GOLD</span>
+      <span class="ticker-price">$3,044</span>
+      <span class="ticker-chg up">▲ 0.91%</span>
+    </div>
+    <div class="ticker-item">
+      <span class="ticker-name">META</span>
+      <span class="ticker-price">$608.17</span>
+      <span class="ticker-chg up">▲ 1.55%</span>
+    </div>
+    <div class="ticker-item">
+      <span class="ticker-name">ETH</span>
+      <span class="ticker-price">$2,142</span>
+      <span class="ticker-chg down">▼ 2.41%</span>
+    </div>
+    <div class="ticker-item">
+      <span class="ticker-name">WTI</span>
+      <span class="ticker-price">$72.18</span>
+      <span class="ticker-chg down">▼ 0.65%</span>
+    </div>
+  </div>
+  <div class="header-meta">2026.03.18 KST 21:44 · 시장 업데이트</div>
+</header>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-label">카테고리</div>
+
+  <div class="nav-item active" onclick="showSection('infra')">
+    <div class="nav-icon icon-infra">🔧</div>
+    <div>
+      <div>AI 인프라</div>
+      <div style="font-size:0.72rem;color:var(--text-muted)">NVDA · AMD · TSM</div>
+    </div>
+  </div>
+
+  <div class="nav-item" onclick="showSection('service')">
+    <div class="nav-icon icon-service">💡</div>
+    <div>
+      <div>AI 서비스</div>
+      <div style="font-size:0.72rem;color:var(--text-muted)">MSFT · GOOGL · META</div>
+    </div>
+  </div>
+
+  <div class="nav-item" onclick="showSection('coin')">
+    <div class="nav-icon icon-coin">₿</div>
+    <div>
+      <div>코인</div>
+      <div style="font-size:0.72rem;color:var(--text-muted)">BTC · ETH · SOL</div>
+    </div>
+  </div>
+
+  <div class="nav-item" onclick="showSection('commodity')">
+    <div class="nav-icon icon-commodity">🌏</div>
+    <div>
+      <div>원자재</div>
+      <div style="font-size:0.72rem;color:var(--text-muted)">GOLD · OIL · URANIUM</div>
+    </div>
+  </div>
+
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-label">요약</div>
+  <div style="padding: 0 16px;">
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px;">
+      <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:8px;">AI 테마 종합 점수</div>
+      <div style="font-size:1.4rem;font-weight:900;color:var(--green);">78<span style="font-size:0.9rem;font-weight:500;color:var(--text-secondary)">/100</span></div>
+      <div style="font-size:0.72rem;color:var(--green);margin-top:4px;">강세 유지</div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- ════════════════════════════════════════════════
+     SECTION: AI 인프라
+════════════════════════════════════════════════ -->
+<section id="sec-infra" class="section active">
+
+  <div class="section-header">
+    <div class="section-icon-large" style="background:rgba(59,130,246,0.15);">🔧</div>
+    <div class="section-title">
+      <h1>AI 인프라</h1>
+      <p>GPU · 반도체 · 데이터센터 · 네트워킹 — AI 확장의 핵심 하드웨어 레이어</p>
+    </div>
+  </div>
+
+  <div class="alert-banner">
+    <span class="alert-icon">⚡</span>
+    <span>2026년 글로벌 AI 인프라 투자는 전년 대비 <strong>+62%</strong> 증가한 $4,200억 규모로 추정. NVIDIA·Broadcom의 맞춤형 칩 수요가 공급을 앞서며 구조적 성장 국면 진행 중.</span>
+  </div>
+
+  <!-- KPI 메트릭 -->
+  <div class="grid-3" style="margin-bottom:20px;">
+    <div class="metric-card">
+      <div class="metric-label">섹터 YTD 수익률</div>
+      <div class="metric-value up-text">+18.4%</div>
+      <div class="metric-sub">SOX 지수 기준</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">글로벌 AI칩 시장규모</div>
+      <div class="metric-value" style="color:var(--accent-blue-light);">$2,840억</div>
+      <div class="metric-sub">2026E, YoY +58%</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">데이터센터 전력 수요</div>
+      <div class="metric-value" style="color:var(--gold);">+41%</div>
+      <div class="metric-sub">YoY 증가, 2026 추정</div>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <!-- 왼쪽: 주요 종목 테이블 + 뉴스 -->
+    <div>
+      <!-- 종목 테이블 -->
+      <div class="table-card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div class="card-title">🏭 주요 종목</div>
+          <div class="card-badge">6 STOCKS</div>
+        </div>
+        <table class="stock-table">
+          <thead>
+            <tr>
+              <th>종목</th>
+              <th>현재가</th>
+              <th>등락률</th>
+              <th>시가총액</th>
+              <th>PER</th>
+              <th>목표가</th>
+              <th>추천</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#76b900;color:#000;">N</div>
+                  <div>
+                    <div class="stock-ticker">NVDA</div>
+                    <div class="stock-company">NVIDIA Corp</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$118.42</td>
+              <td class="chg-col up-text">▲ 2.34%</td>
+              <td class="mktcap">$2.89조</td>
+              <td>32.1x</td>
+              <td class="up-text">$165</td>
+              <td><span class="badge-star">⭐ 최선호</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#cc0000;color:#fff;">B</div>
+                  <div>
+                    <div class="stock-ticker">AVGO</div>
+                    <div class="stock-company">Broadcom Inc</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$198.74</td>
+              <td class="chg-col up-text">▲ 1.87%</td>
+              <td class="mktcap">$935B</td>
+              <td>28.4x</td>
+              <td class="up-text">$245</td>
+              <td><span style="font-size:0.72rem;color:var(--green);font-weight:600;">매수</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#0070c0;color:#fff;">T</div>
+                  <div>
+                    <div class="stock-ticker">TSM</div>
+                    <div class="stock-company">TSMC</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$178.33</td>
+              <td class="chg-col down-text">▼ 0.42%</td>
+              <td class="mktcap">$925B</td>
+              <td>22.7x</td>
+              <td class="up-text">$220</td>
+              <td><span style="font-size:0.72rem;color:var(--green);font-weight:600;">매수</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#ed1c24;color:#fff;">A</div>
+                  <div>
+                    <div class="stock-ticker">AMD</div>
+                    <div class="stock-company">Advanced Micro Devices</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$104.61</td>
+              <td class="chg-col down-text">▼ 1.22%</td>
+              <td class="mktcap">$170B</td>
+              <td>38.5x</td>
+              <td class="up-text">$140</td>
+              <td><span style="font-size:0.72rem;color:var(--green);font-weight:600;">매수</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#5f259f;color:#fff;">M</div>
+                  <div>
+                    <div class="stock-ticker">MRVL</div>
+                    <div class="stock-company">Marvell Technology</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$72.18</td>
+              <td class="chg-col up-text">▲ 3.11%</td>
+              <td class="mktcap">$62B</td>
+              <td>45.2x</td>
+              <td class="up-text">$105</td>
+              <td><span style="font-size:0.72rem;color:var(--accent-blue-light);font-weight:600;">적극매수</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#000080;color:#fff;">S</div>
+                  <div>
+                    <div class="stock-ticker">SMCI</div>
+                    <div class="stock-company">Super Micro Computer</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$38.92</td>
+              <td class="chg-col down-text">▼ 2.14%</td>
+              <td class="mktcap">$23B</td>
+              <td>18.2x</td>
+              <td class="up-text">$55</td>
+              <td><span style="font-size:0.72rem;color:var(--text-secondary);font-weight:600;">중립</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 뉴스 -->
+      <div class="news-card">
+        <div class="card-header">
+          <div class="card-title">📰 AI 인프라 주요 뉴스 Top 10</div>
+          <div class="card-badge">2026.03.18</div>
+        </div>
+        <ul class="news-list">
+          <li class="news-item">
+            <div class="news-meta">
+              <span class="news-source">Bloomberg</span>
+              <span class="news-time">2시간 전</span>
+              <span class="news-tag bullish">강세</span>
+            </div>
+            <div class="news-title">NVIDIA, Blackwell Ultra 출하 가속… 2Q26 GPU 공급망 병목 해소 전망</div>
+            <div class="news-desc">H200 대비 성능 4배 향상된 B200 Ultra 양산 본격화. 마이크로소프트·아마존 등 하이퍼스케일러 선주문 규모 $480억 돌파.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta">
+              <span class="news-source">Reuters</span>
+              <span class="news-time">4시간 전</span>
+              <span class="news-tag bullish">강세</span>
+            </div>
+            <div class="news-title">TSMC, 애리조나 팹4 착공… 美 반도체 자립 강화에 $650억 추가 투자</div>
+            <div class="news-desc">N2 공정 기반 팹4 건설 시작. 2028년 본격 양산 목표. 미국 정부 CHIPS Act 보조금 $66억 추가 지원 확정.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta">
+              <span class="news-source">WSJ</span>
+              <span class="news-time">6시간 전</span>
+              <span class="news-tag bullish">강세</span>
+            </div>
+            <div class="news-title">Broadcom ASIC 맞춤형 AI칩, 구글·메타 주문량 40% 급증 확인</div>
+            <div class="news-desc">TPU·MTIA 2세대 물량 대폭 증가. 범용 GPU 대비 비용 효율 3배 우위 입증되며 하이퍼스케일러 ASIC 전환 가속.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta">
+              <span class="news-source">FT</span>
+              <span class="news-time">8시간 전</span>
+              <span class="news-tag neutral">중립</span>
+            </div>
+            <div class="news-title">바이든 행정부 AI칩 수출규제 강화… 중국향 H20 판매 금지 연장</div>
+            <div class="news-desc">NVIDIA 중국 매출 비중 현재 약 15%로 축소. 규제 장기화시 연간 $20~25억 매출 타격 추정.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta">
+              <span class="news-source">TechCrunch</span>
+              <span class="news-time">10시간 전</span>
+              <span class="news-tag bullish">강세</span>
+            </div>
+            <div class="news-title">마이크로소프트 $800억 데이터센터 투자 계획 재확인… 전력·냉각 인프라 수혜</div>
+            <div class="news-desc">버티브(VRT), 이튼(ETN), 퀀타(QNTA) 등 전력관리·냉각 관련주 동반 급등.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta">
+              <span class="news-source">Nikkei</span>
+              <span class="news-time">12시간 전</span>
+              <span class="news-tag neutral">중립</span>
+            </div>
+            <div class="news-title">AMD MI350 벤치마크, NVIDIA H200 대비 90% 수준… 격차 좁히기 진행</div>
+            <div class="news-desc">가성비 포지셔닝 강화. Meta·Oracle 일부 물량 AMD로 전환 가능성 거론되나 생태계 완성도 여전히 NVIDIA 우위.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta">
+              <span class="news-source">The Information</span>
+              <span class="news-time">14시간 전</span>
+              <span class="news-tag bullish">강세</span>
+            </div>
+            <div class="news-title">Marvell, 아마존 Trainium3 커스텀칩 독점 공급 계약 체결 확인</div>
+            <div class="news-desc">계약 규모 추정 $30억 이상. 2026~2028년 매출 가시성 크게 확보. AI 네트워킹 DSP 사업도 고성장 유지.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta">
+              <span class="news-source">CNBC</span>
+              <span class="news-time">16시간 전</span>
+              <span class="news-tag bearish">약세</span>
+            </div>
+            <div class="news-title">SMCI, SEC 감사 의견 불일치 재발… 나스닥 상장폐지 리스크 재부각</div>
+            <div class="news-desc">회계 투명성 이슈 장기화. 인텔·NVDA 직접 공급 강화로 서버 ODM 경쟁 심화. 단기 투자 주의 권고.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta">
+              <span class="news-source">Barron's</span>
+              <span class="news-time">18시간 전</span>
+              <span class="news-tag bullish">강세</span>
+            </div>
+            <div class="news-title">삼성전자 HBM4 양산 승인 임박… SK하이닉스 독점 깨질까</div>
+            <div class="news-desc">NVIDIA Blackwell Ultra용 HBM4 인증 절차 진행 중. 승인 시 HBM 공급 다변화로 GPU 원가 개선 기대.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta">
+              <span class="news-source">Seeking Alpha</span>
+              <span class="news-time">20시간 전</span>
+              <span class="news-tag bullish">강세</span>
+            </div>
+            <div class="news-title">글로벌 AI 데이터센터 전력 수요 2030년까지 현재의 3.5배 전망</div>
+            <div class="news-desc">IEA 보고서: AI 전력 수요 연평균 28% 성장. 원자력·SMR 르네상스 불씨. Constellation Energy·CEG 주목.</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 오른쪽: 추천 종목 -->
+    <div>
+      <div class="rec-card">
+        <div class="rec-gradient"></div>
+        <div class="rec-body">
+          <div class="rec-badge">🏆 AI 인프라 최선호주</div>
+          <div class="rec-ticker" style="color:var(--accent-blue-light);">NVDA</div>
+          <div class="rec-name">NVIDIA Corporation</div>
+
+          <div class="rec-price-block">
+            <div class="rec-price">$118.42</div>
+            <div class="rec-target">목표가 $165 (+39.3%)</div>
+          </div>
+
+          <div class="rec-chart-wrap">
+            <canvas id="chartInfra"></canvas>
+          </div>
+
+          <!-- 투자 점수 -->
+          <div class="score-section">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:10px;">📊 투자 매력도 평가</div>
+            <div class="score-row">
+              <div class="score-label">성장성</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:93%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div>
+              <div class="score-num up-text">93</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">수익성</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:88%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+              <div class="score-num up-text">88</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">경쟁우위</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:96%;background:linear-gradient(90deg,#8b5cf6,#a78bfa)"></div></div>
+              <div class="score-num up-text">96</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">밸류에이션</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:62%;background:linear-gradient(90deg,#f59e0b,#fcd34d)"></div></div>
+              <div class="score-num" style="color:var(--gold);">62</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">리스크</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:55%;background:linear-gradient(90deg,#ef4444,#f87171)"></div></div>
+              <div class="score-num down-text">55</div>
+            </div>
+          </div>
+
+          <!-- 투자 근거 -->
+          <ul class="rec-reasons">
+            <li>
+              <div class="reason-icon">✓</div>
+              <div>CUDA 생태계 독점으로 AI 학습·추론 시장 80%+ 점유. 경쟁사 전환 비용 극히 높음</div>
+            </li>
+            <li>
+              <div class="reason-icon">✓</div>
+              <div>데이터센터 사업 분기 매출 $300억+ 구조적 성장 궤도. FY2026 EPS $4.50 예상</div>
+            </li>
+            <li>
+              <div class="reason-icon">✓</div>
+              <div>Blackwell·Rubin 로드맵으로 2~3년 기술 리드십 유지. NIM 소프트웨어 구독 사업 급성장</div>
+            </li>
+            <li>
+              <div class="reason-icon" style="background:rgba(239,68,68,0.15);">!</div>
+              <div style="color:var(--text-secondary);">리스크: 중국 수출 규제·고PER(32x)·AMD·ASIC 잠식 가능성 모니터링 필요</div>
+            </li>
+          </ul>
+
+          <div class="rec-metrics">
+            <div class="rec-metric-item">
+              <div class="rec-metric-label">시가총액</div>
+              <div class="rec-metric-value">$2.89조</div>
+            </div>
+            <div class="rec-metric-item">
+              <div class="rec-metric-label">PER (FY26E)</div>
+              <div class="rec-metric-value">32.1x</div>
+            </div>
+            <div class="rec-metric-item">
+              <div class="rec-metric-label">매출성장 YoY</div>
+              <div class="rec-metric-value up-text">+114%</div>
+            </div>
+            <div class="rec-metric-item">
+              <div class="rec-metric-label">순이익률</div>
+              <div class="rec-metric-value up-text">55.8%</div>
+            </div>
+          </div>
+
+          <button class="buy-btn">🎯 투자 분석 상세 보기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════
+     SECTION: AI 서비스
+════════════════════════════════════════════════ -->
+<section id="sec-service" class="section">
+
+  <div class="section-header">
+    <div class="section-icon-large" style="background:rgba(139,92,246,0.15);">💡</div>
+    <div class="section-title">
+      <h1>AI 서비스</h1>
+      <p>플랫폼 · 클라우드 · LLM · 엔터프라이즈 AI — 인프라 위의 소프트웨어 레이어</p>
+    </div>
+  </div>
+
+  <div class="alert-banner">
+    <span class="alert-icon">🚀</span>
+    <span>생성형 AI 서비스 수익화 본격화. 마이크로소프트 Copilot 월 활성 사용자 3.2억 돌파, 구글 Gemini Ultra 기업 도입 급증. AI 소프트웨어 시장 2026E $3,200억 추산.</span>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:20px;">
+    <div class="metric-card">
+      <div class="metric-label">섹터 YTD 수익률</div>
+      <div class="metric-value up-text">+12.7%</div>
+      <div class="metric-sub">빅테크 평균</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">AI 소프트웨어 ARR</div>
+      <div class="metric-value" style="color:var(--purple-light);">$3,200억</div>
+      <div class="metric-sub">2026E, YoY +89%</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">기업 AI 도입률</div>
+      <div class="metric-value" style="color:var(--gold);">72%</div>
+      <div class="metric-sub">Fortune 500 기준</div>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <div>
+      <div class="table-card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div class="card-title">💼 주요 종목</div>
+          <div class="card-badge">6 STOCKS</div>
+        </div>
+        <table class="stock-table">
+          <thead>
+            <tr>
+              <th>종목</th>
+              <th>현재가</th>
+              <th>등락률</th>
+              <th>시가총액</th>
+              <th>PER</th>
+              <th>목표가</th>
+              <th>추천</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#0078d4;color:#fff;">M</div>
+                  <div>
+                    <div class="stock-ticker">MSFT</div>
+                    <div class="stock-company">Microsoft Corp</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$398.12</td>
+              <td class="chg-col up-text">▲ 0.98%</td>
+              <td class="mktcap">$2.97조</td>
+              <td>34.2x</td>
+              <td class="up-text">$480</td>
+              <td><span class="badge-star">⭐ 최선호</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#ea4335;color:#fff;">G</div>
+                  <div>
+                    <div class="stock-ticker">GOOGL</div>
+                    <div class="stock-company">Alphabet Inc</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$172.84</td>
+              <td class="chg-col down-text">▼ 0.31%</td>
+              <td class="mktcap">$2.14조</td>
+              <td>21.8x</td>
+              <td class="up-text">$215</td>
+              <td><span style="font-size:0.72rem;color:var(--green);font-weight:600;">매수</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#ff9900;color:#000;">A</div>
+                  <div>
+                    <div class="stock-ticker">AMZN</div>
+                    <div class="stock-company">Amazon.com Inc</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$208.47</td>
+              <td class="chg-col up-text">▲ 1.23%</td>
+              <td class="mktcap">$2.20조</td>
+              <td>40.7x</td>
+              <td class="up-text">$265</td>
+              <td><span style="font-size:0.72rem;color:var(--green);font-weight:600;">매수</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#0866ff;color:#fff;">M</div>
+                  <div>
+                    <div class="stock-ticker">META</div>
+                    <div class="stock-company">Meta Platforms</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$608.17</td>
+              <td class="chg-col up-text">▲ 1.55%</td>
+              <td class="mktcap">$1.54조</td>
+              <td>26.3x</td>
+              <td class="up-text">$780</td>
+              <td><span style="font-size:0.72rem;color:var(--accent-blue-light);font-weight:600;">적극매수</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#1b1b1b;color:#ef4444;">P</div>
+                  <div>
+                    <div class="stock-ticker">PLTR</div>
+                    <div class="stock-company">Palantir Technologies</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$82.34</td>
+              <td class="chg-col up-text">▲ 3.82%</td>
+              <td class="mktcap">$186B</td>
+              <td>132x</td>
+              <td class="up-text">$110</td>
+              <td><span style="font-size:0.72rem;color:var(--green);font-weight:600;">매수</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#29b5e8;color:#000;">S</div>
+                  <div>
+                    <div class="stock-ticker">SNOW</div>
+                    <div class="stock-company">Snowflake Inc</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$148.92</td>
+              <td class="chg-col down-text">▼ 0.87%</td>
+              <td class="mktcap">$51B</td>
+              <td>N/A</td>
+              <td class="up-text">$185</td>
+              <td><span style="font-size:0.72rem;color:var(--text-secondary);font-weight:600;">중립</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="news-card">
+        <div class="card-header">
+          <div class="card-title">📰 AI 서비스 주요 뉴스 Top 10</div>
+          <div class="card-badge">2026.03.18</div>
+        </div>
+        <ul class="news-list">
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Microsoft Blog</span><span class="news-time">1시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">Microsoft Copilot, Azure AI Foundry 통해 Fortune 500 기업 92% 도입 달성</div>
+            <div class="news-desc">연간 AI 클라우드 매출 $380억 돌파. 기업당 평균 Copilot 시트 증가율 YoY +340%.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Google Blog</span><span class="news-time">3시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">구글 Gemini 2.5 Ultra 공개… 멀티모달 추론 GPT-4o 대비 18% 우위</div>
+            <div class="news-desc">검색·유튜브·Gmail 전면 통합 완료. AI Overview 월 사용자 20억 명 돌파.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">The Verge</span><span class="news-time">5시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">Meta Llama 4, 오픈소스 성능 왕좌… 엔터프라이즈 배포 비용 70% 절감</div>
+            <div class="news-desc">Llama 4 Scout 17B·Maverick 400B 동시 출시. 자체 AI 인프라 ROI 극대화, 외부 API 의존도 급감.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">CNBC</span><span class="news-time">7시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">AWS Bedrock, 분기 매출 $120억 첫 돌파… AI 클라우드 3강 격차 좁혀져</div>
+            <div class="news-desc">Amazon Nova 모델 시리즈 기업 채택 급증. Azure 독주 체제에 도전장.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">TechCrunch</span><span class="news-time">9시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">Palantir, 美 국방부 AI 계약 $24억 추가 수주… 방산 AI 독점 공고화</div>
+            <div class="news-desc">AIP(Artificial Intelligence Platform) 전군 확산. 상업 부문도 분기 성장률 39% 기록.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Wired</span><span class="news-time">11시간 전</span><span class="news-tag neutral">중립</span></div>
+            <div class="news-title">EU AI Act 2단계 시행… 고위험 AI 시스템 규제 본격화, 빅테크 대응 비용 급증</div>
+            <div class="news-desc">EU 시장 점유 빅테크 컴플라이언스 비용 연간 $20~50억 추가 추정. 단기 마진 압박.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Reuters</span><span class="news-time">13시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">OpenAI 기업가치 $3,400억 돌파… ChatGPT Enterprise 구독자 300만 명 확보</div>
+            <div class="news-desc">SoftBank 주도 $400억 추가 펀딩 마감. GPT-5 출시 앞두고 밸류에이션 재상승.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Bloomberg</span><span class="news-time">15시간 전</span><span class="news-tag bearish">약세</span></div>
+            <div class="news-title">Snowflake, AI 데이터클라우드 경쟁 심화… Databricks에 고객 이탈 가속 우려</div>
+            <div class="news-desc">Databricks 비상장 기업가치 $620억. 오픈소스 생태계 장악으로 Snowflake 핵심 고객층 위협.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Barron's</span><span class="news-time">17시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">AI 에이전트 시장 2026년 $420억 규모… ServiceNow·Salesforce 선두 경쟁</div>
+            <div class="news-desc">엔터프라이즈 워크플로우 자동화 AI 에이전트 폭발적 성장. 기업 소프트웨어 패러다임 전환 가속.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">FT</span><span class="news-time">19시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">마이크로소프트 Copilot Studio, 코딩 자동화로 SW 개발 생산성 55% 향상 발표</div>
+            <div class="news-desc">GitHub Copilot 기업 도입 기업 주당 개발자 생산성 측정 결과 공개. 엔터프라이즈 확산 사례 급증.</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <div class="rec-card">
+        <div class="rec-gradient" style="background:linear-gradient(90deg,#8b5cf6,#3b82f6,#10b981)"></div>
+        <div class="rec-body">
+          <div class="rec-badge" style="background:linear-gradient(135deg,#8b5cf633,#3b82f633);border-color:rgba(139,92,246,0.3);color:var(--purple-light);">🏆 AI 서비스 최선호주</div>
+          <div class="rec-ticker" style="color:var(--purple-light);">MSFT</div>
+          <div class="rec-name">Microsoft Corporation</div>
+
+          <div class="rec-price-block">
+            <div class="rec-price">$398.12</div>
+            <div class="rec-target" style="background:rgba(139,92,246,0.1);border-color:rgba(139,92,246,0.2);color:var(--purple-light);">목표가 $480 (+20.6%)</div>
+          </div>
+
+          <div class="rec-chart-wrap">
+            <canvas id="chartService"></canvas>
+          </div>
+
+          <div class="score-section">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:10px;">📊 투자 매력도 평가</div>
+            <div class="score-row">
+              <div class="score-label">성장성</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:85%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div>
+              <div class="score-num up-text">85</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">수익성</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:92%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+              <div class="score-num up-text">92</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">경쟁우위</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:91%;background:linear-gradient(90deg,#8b5cf6,#a78bfa)"></div></div>
+              <div class="score-num up-text">91</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">밸류에이션</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:70%;background:linear-gradient(90deg,#f59e0b,#fcd34d)"></div></div>
+              <div class="score-num" style="color:var(--gold);">70</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">리스크</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:75%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+              <div class="score-num up-text">75</div>
+            </div>
+          </div>
+
+          <ul class="rec-reasons">
+            <li><div class="reason-icon">✓</div><div>OpenAI 독점 파트너십 + Azure AI 통합으로 클라우드 AI 시장 선도. 기업 고착화 효과 극대화</div></li>
+            <li><div class="reason-icon">✓</div><div>Copilot 월 $30 ARPU × 3억 사용자 = 연간 구독 ARR $108억 신규 창출 가시화</div></li>
+            <li><div class="reason-icon">✓</div><div>순현금 $800억+·자사주 매입 $600억/년 규모의 주주환원 지속성 우수</div></li>
+            <li><div class="reason-icon" style="background:rgba(239,68,68,0.15);">!</div><div style="color:var(--text-secondary);">리스크: EU 규제·반독점 이슈, OpenAI 의존도, 경기침체 시 기업 IT 지출 축소</div></li>
+          </ul>
+
+          <div class="rec-metrics">
+            <div class="rec-metric-item"><div class="rec-metric-label">시가총액</div><div class="rec-metric-value">$2.97조</div></div>
+            <div class="rec-metric-item"><div class="rec-metric-label">PER (FY26E)</div><div class="rec-metric-value">34.2x</div></div>
+            <div class="rec-metric-item"><div class="rec-metric-label">매출성장 YoY</div><div class="rec-metric-value up-text">+18.4%</div></div>
+            <div class="rec-metric-item"><div class="rec-metric-label">순이익률</div><div class="rec-metric-value up-text">36.1%</div></div>
+          </div>
+          <button class="buy-btn" style="background:linear-gradient(135deg,#4c1d95,#8b5cf6);">🎯 투자 분석 상세 보기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════
+     SECTION: 코인
+════════════════════════════════════════════════ -->
+<section id="sec-coin" class="section">
+
+  <div class="section-header">
+    <div class="section-icon-large" style="background:rgba(245,158,11,0.15);">₿</div>
+    <div class="section-title">
+      <h1>코인 · 디지털 자산</h1>
+      <p>비트코인 · 이더리움 · 솔라나 · 알트코인 — 디지털 금융 혁신의 최전선</p>
+    </div>
+  </div>
+
+  <div class="alert-banner" style="background:linear-gradient(135deg,rgba(245,158,11,0.08),rgba(249,115,22,0.08));border-color:rgba(245,158,11,0.2);">
+    <span class="alert-icon">⚠️</span>
+    <span>미국 SEC의 BTC·ETH ETF 옵션 승인으로 기관 자금 유입 본격화. 비트코인 4차 반감기(2024년 4월) 효과 지속. 단, 규제 불확실성·고변동성 리스크 유의.</span>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:20px;">
+    <div class="metric-card">
+      <div class="metric-label">크립토 총 시총</div>
+      <div class="metric-value" style="color:var(--gold);">$3.18조</div>
+      <div class="metric-sub">전일 대비 -1.2%</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">비트코인 도미넌스</div>
+      <div class="metric-value" style="color:var(--orange);">56.8%</div>
+      <div class="metric-sub">알트시즌 전환 대기</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">BTC ETF 일 유입</div>
+      <div class="metric-value up-text">$4.82억</div>
+      <div class="metric-sub">주간 순유입 $28억</div>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <div>
+      <div class="table-card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div class="card-title">🪙 주요 코인</div>
+          <div class="card-badge">5 COINS</div>
+        </div>
+        <table class="stock-table">
+          <thead>
+            <tr>
+              <th>코인</th>
+              <th>현재가</th>
+              <th>등락률</th>
+              <th>시가총액</th>
+              <th>24H 거래대금</th>
+              <th>52주 고점</th>
+              <th>추천</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#f7931a;color:#fff;">₿</div>
+                  <div>
+                    <div class="stock-ticker">BTC</div>
+                    <div class="stock-company">Bitcoin</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$84,230</td>
+              <td class="chg-col down-text">▼ 1.82%</td>
+              <td class="mktcap">$1.67조</td>
+              <td>$42.1B</td>
+              <td>$108,420</td>
+              <td><span class="badge-star">⭐ 최선호</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#627eea;color:#fff;">Ξ</div>
+                  <div>
+                    <div class="stock-ticker">ETH</div>
+                    <div class="stock-company">Ethereum</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$2,142</td>
+              <td class="chg-col down-text">▼ 2.41%</td>
+              <td class="mktcap">$258B</td>
+              <td>$18.4B</td>
+              <td>$4,106</td>
+              <td><span style="font-size:0.72rem;color:var(--green);font-weight:600;">매수</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#9945ff;color:#fff;">◎</div>
+                  <div>
+                    <div class="stock-ticker">SOL</div>
+                    <div class="stock-company">Solana</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$138.42</td>
+              <td class="chg-col up-text">▲ 1.14%</td>
+              <td class="mktcap">$71B</td>
+              <td>$5.8B</td>
+              <td>$294.33</td>
+              <td><span style="font-size:0.72rem;color:var(--green);font-weight:600;">매수</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#00aae4;color:#fff;">✕</div>
+                  <div>
+                    <div class="stock-ticker">XRP</div>
+                    <div class="stock-company">XRP Ledger</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$2.41</td>
+              <td class="chg-col down-text">▼ 0.62%</td>
+              <td class="mktcap">$138B</td>
+              <td>$6.2B</td>
+              <td>$3.84</td>
+              <td><span style="font-size:0.72rem;color:var(--text-secondary);font-weight:600;">중립</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#f3ba2f;color:#000;">B</div>
+                  <div>
+                    <div class="stock-ticker">BNB</div>
+                    <div class="stock-company">BNB Chain</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$592.10</td>
+              <td class="chg-col up-text">▲ 0.88%</td>
+              <td class="mktcap">$84B</td>
+              <td>$2.1B</td>
+              <td>$793.35</td>
+              <td><span style="font-size:0.72rem;color:var(--text-secondary);font-weight:600;">중립</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="news-card">
+        <div class="card-header">
+          <div class="card-title">📰 코인 주요 뉴스 Top 10</div>
+          <div class="card-badge">2026.03.18</div>
+        </div>
+        <ul class="news-list">
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">CoinDesk</span><span class="news-time">2시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">미국 국가전략 비트코인 준비금 법안 상원 통과… 정부 BTC 100만 개 보유 추진</div>
+            <div class="news-desc">트럼프 행정부 주도 BITCOIN Act 상원 통과. 10년에 걸쳐 BTC 100만 개 매입. 수요-공급 구조 급격 변화 예상.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Bloomberg</span><span class="news-time">4시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">블랙록 IBIT ETF, 운용자산 $650억 돌파… 金 ETF GLD 추월 임박</div>
+            <div class="news-desc">기관 자금 유입 지속. 피델리티·뱅가드 BTC ETF도 가파른 성장세. 전통 자산 배분 2~5% 비트코인 포함 논의 확대.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">The Block</span><span class="news-time">6시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">이더리움 Pectra 업그레이드 완료… 스테이킹 효율 42% 개선·L2 수수료 90% 절감</div>
+            <div class="news-desc">이더리움 스케일링 최대 난제 해소. 디파이·NFT 생태계 활성화 기대. ETH/BTC 비율 반등 신호.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Decrypt</span><span class="news-time">8시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">솔라나 일일 거래 1억4천만 건 신기록… Firedancer 업그레이드 TPS 10만 돌파</div>
+            <div class="news-desc">밈코인·DeFi·NFT 생태계 폭발적 활성화. Solana ETF 승인 기대감 고조. 2026 최대 알트코인 후보 등극.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Reuters</span><span class="news-time">10시간 전</span><span class="news-tag neutral">중립</span></div>
+            <div class="news-title">FRB, 암호화폐 은행 계좌 보유 허용 가이드라인 발표… 규제 명확화 진전</div>
+            <div class="news-desc">은행권 크립토 커스터디 서비스 진출 본격화 예고. 장기 제도화 호재이나 단기 변동성 중립.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">CoinTelegraph</span><span class="news-time">12시간 전</span><span class="news-tag bearish">약세</span></div>
+            <div class="news-title">바이낸스 CEO 창펑자오, 美 복귀 후 새 프로젝트 발표… 규제 리스크 재점화</div>
+            <div class="news-desc">BNB 생태계 불확실성 지속. 법적 리스크 해소 여부 불투명. BNB 단기 보유 신중 접근 권고.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Messari</span><span class="news-time">14시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">AI×크립토 융합 섹터 급부상… AI 에이전트 온체인 결제에 XRP·SOL 채택 논의</div>
+            <div class="news-desc">AI 에이전트의 자율적 트랜잭션 처리를 위한 블록체인 인프라 수요 급증. Solana 생태계 가장 적극적으로 대응.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">WSJ</span><span class="news-time">16시간 전</span><span class="news-tag bearish">약세</span></div>
+            <div class="news-title">중국·한국 규제당국, 크립토 레버리지 거래 제한 강화… 변동성 확대 우려</div>
+            <div class="news-desc">아시아권 규제 강화 움직임. 높은 레버리지 포지션 강제 청산 리스크 상존. 현물 비중 확대 전략 권고.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">DL News</span><span class="news-time">18시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">스테이블코인 시총 $2,200억 돌파… USDC 기업 결제 도입 가속</div>
+            <div class="news-desc">Stripe·Shopify·Visa 스테이블코인 결제 본격 통합. 크립토 실사용 사례 확장이 시장 신뢰도 제고.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Forbes</span><span class="news-time">20시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">마이크로스트래티지 BTC 보유량 50만 개 돌파… 코퍼레이트 트레저리 혁명 확산</div>
+            <div class="news-desc">마이크로스트래티지 BTC 평균 매입가 $67,458. 현재 수익률 +24.8%. 기업 BTC 보유 트렌드 S&P500 기업 10%+로 확산.</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <div class="rec-card">
+        <div class="rec-gradient" style="background:linear-gradient(90deg,#f7931a,#f59e0b,#fcd34d)"></div>
+        <div class="rec-body">
+          <div class="rec-badge" style="background:linear-gradient(135deg,#f7931a33,#f59e0b33);border-color:rgba(247,147,26,0.3);color:#f7931a;">🏆 코인 최선호</div>
+          <div class="rec-ticker" style="color:#f7931a;">BTC</div>
+          <div class="rec-name">Bitcoin</div>
+
+          <div class="rec-price-block">
+            <div class="rec-price">$84,230</div>
+            <div class="rec-target" style="background:rgba(247,147,26,0.1);border-color:rgba(247,147,26,0.2);color:#f7931a;">목표가 $130,000 (+54.3%)</div>
+          </div>
+
+          <div class="rec-chart-wrap">
+            <canvas id="chartCoin"></canvas>
+          </div>
+
+          <div class="score-section">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:10px;">📊 투자 매력도 평가</div>
+            <div class="score-row">
+              <div class="score-label">희소성</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;background:linear-gradient(90deg,#f7931a,#fcd34d)"></div></div>
+              <div class="score-num" style="color:#f7931a;">100</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">기관수요</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:88%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div>
+              <div class="score-num up-text">88</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">규제명확성</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:78%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+              <div class="score-num up-text">78</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">변동성</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:40%;background:linear-gradient(90deg,#ef4444,#f87171)"></div></div>
+              <div class="score-num down-text">40</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">유동성</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:95%;background:linear-gradient(90deg,#8b5cf6,#a78bfa)"></div></div>
+              <div class="score-num up-text">95</div>
+            </div>
+          </div>
+
+          <ul class="rec-reasons">
+            <li><div class="reason-icon">✓</div><div>미국 국가전략 준비금 도입으로 수요 구조적 증가. 연간 채굴량 15만 BTC vs. ETF 연간 순유입 45만 BTC</div></li>
+            <li><div class="reason-icon">✓</div><div>반감기(2024년 4월) 이후 역사적 패턴상 12~18개월 내 신고점 경신. 현재 사이클 중반</div></li>
+            <li><div class="reason-icon">✓</div><div>블랙록·피델리티 기관 신뢰도 부여. 포트폴리오 2~5% 배분 표준화 진행 중</div></li>
+            <li><div class="reason-icon" style="background:rgba(239,68,68,0.15);">!</div><div style="color:var(--text-secondary);">리스크: 변동성 60%+·규제 리스크·양자컴퓨터 장기 위협·글로벌 유동성 긴축</div></li>
+          </ul>
+
+          <div class="rec-metrics">
+            <div class="rec-metric-item"><div class="rec-metric-label">시가총액</div><div class="rec-metric-value">$1.67조</div></div>
+            <div class="rec-metric-item"><div class="rec-metric-label">도미넌스</div><div class="rec-metric-value" style="color:#f7931a;">56.8%</div></div>
+            <div class="rec-metric-item"><div class="rec-metric-label">YTD 수익률</div><div class="rec-metric-value down-text">-22.3%</div></div>
+            <div class="rec-metric-item"><div class="rec-metric-label">채굴 해시레이트</div><div class="rec-metric-value">820 EH/s</div></div>
+          </div>
+          <button class="buy-btn" style="background:linear-gradient(135deg,#92400e,#f59e0b);">🎯 투자 분석 상세 보기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════
+     SECTION: 원자재
+════════════════════════════════════════════════ -->
+<section id="sec-commodity" class="section">
+
+  <div class="section-header">
+    <div class="section-icon-large" style="background:rgba(16,185,129,0.15);">🌏</div>
+    <div class="section-title">
+      <h1>원자재 · 실물자산</h1>
+      <p>금 · 은 · 원유 · 천연가스 · 우라늄 · 구리 — AI 시대의 필수 물적 토대</p>
+    </div>
+  </div>
+
+  <div class="alert-banner" style="background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(59,130,246,0.08));border-color:rgba(16,185,129,0.2);">
+    <span class="alert-icon">🔋</span>
+    <span>AI 데이터센터 전력 수요 폭증으로 <strong>우라늄·구리</strong> 구조적 수요 급증. 금은 지정학·달러 약세·중앙은행 매입 3중 호재로 사상최고가 경신 중. 에너지 전환이 원자재 슈퍼사이클을 견인.</span>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:20px;">
+    <div class="metric-card">
+      <div class="metric-label">금 현물가 (XAU/USD)</div>
+      <div class="metric-value" style="color:var(--gold);">$3,044</div>
+      <div class="metric-sub">사상 최고가 경신 행진</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">WTI 원유</div>
+      <div class="metric-value" style="color:var(--orange);">$72.18</div>
+      <div class="metric-sub">OPEC+ 감산 유지</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">우라늄 현물 (U3O8)</div>
+      <div class="metric-value up-text">$78.40/lb</div>
+      <div class="metric-sub">원전 르네상스 수혜</div>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <div>
+      <div class="table-card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div class="card-title">🏔 주요 원자재 · 관련주</div>
+          <div class="card-badge">6 ASSETS</div>
+        </div>
+        <table class="stock-table">
+          <thead>
+            <tr>
+              <th>자산 / 종목</th>
+              <th>현재가</th>
+              <th>등락률</th>
+              <th>YTD</th>
+              <th>전망</th>
+              <th>목표가</th>
+              <th>추천</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:linear-gradient(135deg,#d4af37,#f7d060);color:#000;">Au</div>
+                  <div>
+                    <div class="stock-ticker">GOLD</div>
+                    <div class="stock-company">금 현물 · GLD ETF</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$3,044/oz</td>
+              <td class="chg-col up-text">▲ 0.91%</td>
+              <td class="up-text">+14.2%</td>
+              <td>강세</td>
+              <td class="up-text">$3,500</td>
+              <td><span class="badge-star">⭐ 최선호</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:linear-gradient(135deg,#c0c0c0,#e8e8e8);color:#333;">Ag</div>
+                  <div>
+                    <div class="stock-ticker">SILVER</div>
+                    <div class="stock-company">은 현물 · SLV ETF</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$33.82/oz</td>
+              <td class="chg-col up-text">▲ 1.44%</td>
+              <td class="up-text">+18.6%</td>
+              <td>강세</td>
+              <td class="up-text">$45</td>
+              <td><span style="font-size:0.72rem;color:var(--accent-blue-light);font-weight:600;">적극매수</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#1c3352;color:#60a5fa;">U</div>
+                  <div>
+                    <div class="stock-ticker">CCJ</div>
+                    <div class="stock-company">Cameco Corp (우라늄)</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$52.34</td>
+              <td class="chg-col up-text">▲ 2.18%</td>
+              <td class="up-text">+31.4%</td>
+              <td>강세</td>
+              <td class="up-text">$72</td>
+              <td><span style="font-size:0.72rem;color:var(--accent-blue-light);font-weight:600;">적극매수</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#b45309;color:#fcd34d;">Cu</div>
+                  <div>
+                    <div class="stock-ticker">COPPER</div>
+                    <div class="stock-company">구리 선물 · FCX</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$4.52/lb</td>
+              <td class="chg-col up-text">▲ 0.67%</td>
+              <td class="up-text">+8.9%</td>
+              <td>중립</td>
+              <td class="up-text">$5.20</td>
+              <td><span style="font-size:0.72rem;color:var(--green);font-weight:600;">매수</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#374151;color:#9ca3af;">🛢</div>
+                  <div>
+                    <div class="stock-ticker">WTI</div>
+                    <div class="stock-company">서부텍사스 원유</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$72.18/bbl</td>
+              <td class="chg-col down-text">▼ 0.65%</td>
+              <td class="down-text">-4.1%</td>
+              <td>중립</td>
+              <td>$75~85</td>
+              <td><span style="font-size:0.72rem;color:var(--text-secondary);font-weight:600;">중립</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="stock-name-col">
+                  <div class="stock-logo" style="background:#1e3a5f;color:#60a5fa;">NG</div>
+                  <div>
+                    <div class="stock-ticker">NATGAS</div>
+                    <div class="stock-company">천연가스 · LNG</div>
+                  </div>
+                </div>
+              </td>
+              <td class="price-col">$4.18/MMBtu</td>
+              <td class="chg-col down-text">▼ 1.21%</td>
+              <td class="up-text">+22.4%</td>
+              <td>강세</td>
+              <td class="up-text">$5.50</td>
+              <td><span style="font-size:0.72rem;color:var(--green);font-weight:600;">매수</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="news-card">
+        <div class="card-header">
+          <div class="card-title">📰 원자재 주요 뉴스 Top 10</div>
+          <div class="card-badge">2026.03.18</div>
+        </div>
+        <ul class="news-list">
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Bloomberg</span><span class="news-time">1시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">금값 $3,044 신고가 경신… 중앙은행 월 매입량 사상 최고치 경신</div>
+            <div class="news-desc">중국·인도·터키 중앙은행 금 매입 지속. FRB 금리 인하 기대·달러 약세 복합 작용. 2026 연간 목표가 $3,500 상향.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Reuters</span><span class="news-time">3시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">마이크로소프트·구글, 원자력 발전소 20년 장기 계약… 우라늄 수요 급증</div>
+            <div class="news-desc">AI 데이터센터 전력 수급 위기 대응. Cameco·Kazatomprom 계약 물량 급증. U3O8 현물가 $80 돌파 임박.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">FT</span><span class="news-time">5시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">은(Silver), 산업용·태양광·AI 삼각 수요… 공급 부족 장기화 전망</div>
+            <div class="news-desc">태양광 패널당 은 소요량 40% 증가. AI 칩 접합 소재 수요 폭증. 광산 공급 증가 속도 수요 추종 불가.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">IEA</span><span class="news-time">7시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">IEA: 구리 AI 인프라 수요 2030년까지 현재의 2.2배… 치명적 공급 부족 경고</div>
+            <div class="news-desc">EV·재생에너지·AI 데이터센터 3중 구리 수요 폭발. 신규 광산 개발 시간·비용 문제로 단기 공급 확대 불가.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">WSJ</span><span class="news-time">9시간 전</span><span class="news-tag neutral">중립</span></div>
+            <div class="news-title">OPEC+ 6월까지 감산 유지 결정… 원유 $70~80 레인지 지속 전망</div>
+            <div class="news-desc">사우디·러시아 주도 하루 220만 배럴 감산 연장. 글로벌 경기 둔화 우려와 상쇄되며 박스권 흐름 예상.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Nature Energy</span><span class="news-time">11시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">SMR(소형모듈원전) 상업운전 앞당겨져… NuScale·TerraPower 2028년 가동</div>
+            <div class="news-desc">AI 빅테크의 에너지 자급 해법으로 SMR 주목. 우라늄 수요 장기 가시성 강화. 원전 관련주 전반 재평가 국면.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Goldman Sachs</span><span class="news-time">13시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">GS "금값 2026년 $3,300 달성 가능"… 인플레이션 헤지 수요 재부각</div>
+            <div class="news-desc">관세 전쟁·지정학 리스크 고조로 안전자산 수요 폭증. 중앙은행·ETF·소매 수요 동시 급증 구조.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">LNG World News</span><span class="news-time">15시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">유럽 LNG 수입 급증… 미국 LNG 수출 능력 2028년 현재의 2배 달성 목표</div>
+            <div class="news-desc">러시아 가스 의존도 탈피 구조적 트렌드. 미국 LNG 수출 기업 Cheniere·New Fortress 장기 계약 급증.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Mining.com</span><span class="news-time">17시간 전</span><span class="news-tag bearish">약세</span></div>
+            <div class="news-title">칠레 구리 광산 파업 타결… 단기 공급 차질 해소, 가격 상승 압력 완화</div>
+            <div class="news-desc">코델코 최대 광산 파업 3주만에 종료. 단기 구리 공급 불안 해소. 중장기 수급 불균형 구조는 유지.</div>
+          </li>
+          <li class="news-item">
+            <div class="news-meta"><span class="news-source">Barron's</span><span class="news-time">19시간 전</span><span class="news-tag bullish">강세</span></div>
+            <div class="news-title">원자재 슈퍼사이클 2.0 진입 논쟁… 에너지 전환 10년 장기 상승 사이클 주장</div>
+            <div class="news-desc">JP모건 상품 전략가: "AI+탈탄소화 동시 진행이 역대 최강 원자재 수요 사이클 만드는 중". 광업주 비중 확대 추천.</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <div class="rec-card">
+        <div class="rec-gradient" style="background:linear-gradient(90deg,#d4af37,#f59e0b,#fcd34d)"></div>
+        <div class="rec-body">
+          <div class="rec-badge" style="background:linear-gradient(135deg,#d4af3733,#f59e0b33);border-color:rgba(212,175,55,0.3);color:#d4af37;">🏆 원자재 최선호</div>
+          <div class="rec-ticker" style="color:#d4af37;">GOLD</div>
+          <div class="rec-name">금 현물 / GLD ETF / 금 관련주</div>
+
+          <div class="rec-price-block">
+            <div class="rec-price">$3,044/oz</div>
+            <div class="rec-target" style="background:rgba(212,175,55,0.1);border-color:rgba(212,175,55,0.2);color:#d4af37;">목표가 $3,500 (+15.0%)</div>
+          </div>
+
+          <div class="rec-chart-wrap">
+            <canvas id="chartCommodity"></canvas>
+          </div>
+
+          <div class="score-section">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:10px;">📊 투자 매력도 평가</div>
+            <div class="score-row">
+              <div class="score-label">안전자산성</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:97%;background:linear-gradient(90deg,#d4af37,#fcd34d)"></div></div>
+              <div class="score-num" style="color:#d4af37;">97</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">중앙은행수요</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:93%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+              <div class="score-num up-text">93</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">인플레헤지</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:88%;background:linear-gradient(90deg,#8b5cf6,#a78bfa)"></div></div>
+              <div class="score-num up-text">88</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">성장성</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:58%;background:linear-gradient(90deg,#f59e0b,#fcd34d)"></div></div>
+              <div class="score-num" style="color:var(--gold);">58</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">변동성</div>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:80%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+              <div class="score-num up-text">80</div>
+            </div>
+          </div>
+
+          <ul class="rec-reasons">
+            <li><div class="reason-icon">✓</div><div>중앙은행 금 매입 2년 연속 1,000톤+ 기록. 달러 패권 약화 대비 국가급 안전자산 수요 구조화</div></li>
+            <li><div class="reason-icon">✓</div><div>미중 무역 전쟁·지정학 리스크 고조 국면에서 최적 헤지 자산. 주식과 음의 상관관계</div></li>
+            <li><div class="reason-icon">✓</div><div>FRB 금리 인하 사이클 진입 시 달러 약세→금 강세 연동. 2026년 추가 인하 1~2회 예상</div></li>
+            <li><div class="reason-icon" style="background:rgba(239,68,68,0.15);">!</div><div style="color:var(--text-secondary);">리스크: 달러 강세 반전·실질금리 상승·위험선호 급반등 시 조정 가능</div></li>
+          </ul>
+
+          <div class="rec-metrics">
+            <div class="rec-metric-item"><div class="rec-metric-label">YTD 수익률</div><div class="rec-metric-value up-text">+14.2%</div></div>
+            <div class="rec-metric-item"><div class="rec-metric-label">5년 수익률</div><div class="rec-metric-value up-text">+82.4%</div></div>
+            <div class="rec-metric-item"><div class="rec-metric-label">변동성(연)</div><div class="rec-metric-value">12.8%</div></div>
+            <div class="rec-metric-item"><div class="rec-metric-label">달러대비 상관</div><div class="rec-metric-value down-text">-0.74</div></div>
+          </div>
+          <button class="buy-btn" style="background:linear-gradient(135deg,#78350f,#d4af37);color:#000;">🎯 투자 분석 상세 보기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// ── NAVIGATION ──────────────────────────────────
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  initCharts();
+}
+
+// ── CHART HELPERS ────────────────────────────────
+function generatePriceSeries(base, length, volatility, trend) {
+  const data = [base];
+  for (let i = 1; i < length; i++) {
+    const last = data[i-1];
+    const change = (Math.random() - 0.48) * volatility + trend;
+    data.push(Math.max(last + change, base * 0.5));
+  }
+  return data;
+}
+
+function makeLabels(days) {
+  const labels = [];
+  const now = new Date('2026-03-18');
+  for (let i = days-1; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    labels.push(`${d.getMonth()+1}/${d.getDate()}`);
+  }
+  return labels;
+}
+
+const defaultChartOpts = (color) => ({
+  responsive: true, maintainAspectRatio: false,
+  interaction: { intersect: false, mode: 'index' },
+  plugins: { legend: { display: false }, tooltip: {
+    backgroundColor: '#1a2235', titleColor: '#8fa3c0',
+    bodyColor: '#e8edf5', borderColor: '#1e2d45', borderWidth: 1,
+    callbacks: { label: ctx => ` $${ctx.parsed.y.toLocaleString()}` }
+  }},
+  scales: {
+    x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#566a85', font: { size: 10 }, maxTicksLimit: 8 } },
+    y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#566a85', font: { size: 10 } }, position: 'right' }
+  },
+  elements: { point: { radius: 0, hoverRadius: 4 }, line: { tension: 0.4 } }
+});
+
+let charts = {};
+
+function initCharts() {
+  const labels = makeLabels(60);
+
+  // NVDA chart
+  if (!charts.infra && document.getElementById('chartInfra')) {
+    const nvdaData = generatePriceSeries(88, 60, 3.5, 0.5);
+    charts.infra = new Chart(document.getElementById('chartInfra'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          data: nvdaData,
+          borderColor: '#3b82f6', borderWidth: 2,
+          fill: true,
+          backgroundColor: (ctx) => {
+            const g = ctx.chart.ctx.createLinearGradient(0,0,0,120);
+            g.addColorStop(0,'rgba(59,130,246,0.25)');
+            g.addColorStop(1,'rgba(59,130,246,0)');
+            return g;
+          }
+        }]
+      },
+      options: defaultChartOpts('#3b82f6')
+    });
+  }
+
+  // MSFT chart
+  if (!charts.service && document.getElementById('chartService')) {
+    const msftData = generatePriceSeries(355, 60, 5, 0.7);
+    charts.service = new Chart(document.getElementById('chartService'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          data: msftData,
+          borderColor: '#8b5cf6', borderWidth: 2,
+          fill: true,
+          backgroundColor: (ctx) => {
+            const g = ctx.chart.ctx.createLinearGradient(0,0,0,120);
+            g.addColorStop(0,'rgba(139,92,246,0.25)');
+            g.addColorStop(1,'rgba(139,92,246,0)');
+            return g;
+          }
+        }]
+      },
+      options: defaultChartOpts('#8b5cf6')
+    });
+  }
+
+  // BTC chart
+  if (!charts.coin && document.getElementById('chartCoin')) {
+    const btcData = generatePriceSeries(68000, 60, 2800, -100);
+    charts.coin = new Chart(document.getElementById('chartCoin'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          data: btcData,
+          borderColor: '#f7931a', borderWidth: 2,
+          fill: true,
+          backgroundColor: (ctx) => {
+            const g = ctx.chart.ctx.createLinearGradient(0,0,0,120);
+            g.addColorStop(0,'rgba(247,147,26,0.25)');
+            g.addColorStop(1,'rgba(247,147,26,0)');
+            return g;
+          }
+        }]
+      },
+      options: defaultChartOpts('#f7931a')
+    });
+  }
+
+  // GOLD chart
+  if (!charts.commodity && document.getElementById('chartCommodity')) {
+    const goldData = generatePriceSeries(2680, 60, 28, 6);
+    charts.commodity = new Chart(document.getElementById('chartCommodity'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          data: goldData,
+          borderColor: '#d4af37', borderWidth: 2,
+          fill: true,
+          backgroundColor: (ctx) => {
+            const g = ctx.chart.ctx.createLinearGradient(0,0,0,120);
+            g.addColorStop(0,'rgba(212,175,55,0.25)');
+            g.addColorStop(1,'rgba(212,175,55,0)');
+            return g;
+          }
+        }]
+      },
+      options: defaultChartOpts('#d4af37')
+    });
+  }
+}
+
+// Init on load
+window.addEventListener('load', initCharts);
+</script>
+</body>
+</html>
